@@ -2,7 +2,7 @@
 
 Une seule app pour Assetto Corsa sur Windows : tuning des voitures, image, crashs, HUD et mods, sans toucher à un fichier de config.
 
-**[Télécharger Paddock.exe](https://github.com/squidyxxx34-prog/paddock/releases/latest/download/Paddock.exe)** (Windows 10 ou 11, 3 Mo, rien à installer)
+**[Télécharger Paddock.exe](https://github.com/squidyxxx34-prog/paddock/raw/main/Paddock.exe)** (Windows 10 ou 11, 3 Mo, rien à installer)
 
 L'app n'est pas signée. Au premier lancement, Windows affiche un avertissement : clique sur « Informations complémentaires », puis « Exécuter quand même ».
 
@@ -36,9 +36,9 @@ Avec le SDK .NET 8 ou plus récent, sur Windows, macOS ou Linux :
 dotnet build src/Paddock.csproj -c Release -o out
 ```
 
-L'app est `out/Paddock.exe`. Kaze, les crashs, le HUD et le catalogue sont emballés dedans.
+L'app est `out/Paddock.exe`. Kaze, les crashs, le HUD et le catalogue sont emballés dedans. Pour publier une nouvelle version : change `<Version>` dans `src/Paddock.csproj`, compile, et remplace le `Paddock.exe` à la racine.
 
-À chaque envoi, GitHub compile l'app et l'essaie sur un vrai Windows : il crée une voiture tunée, change les réglages, installe un mod et lance une course avec le vrai Content Manager. Seul le jeu est remplacé par un faux, qui note ce qu'il lit.
+À chaque envoi, GitHub compile le code et essaie `Paddock.exe` sur un vrai Windows : il crée une voiture tunée, change les réglages, installe un mod et lance une course avec le vrai Content Manager. Seul le jeu est remplacé par un faux, qui note ce qu'il lit.
 
 ## Où est quoi
 
