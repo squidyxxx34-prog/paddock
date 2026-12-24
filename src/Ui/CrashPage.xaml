@@ -1,0 +1,37 @@
+<UserControl x:Class="Paddock.CrashPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="32,28,32,28" MaxWidth="980">
+      <TextBlock Style="{StaticResource H1}" Text="Crashs et HUD"/>
+      <TextBlock Style="{StaticResource Note}" FontSize="15" LineHeight="22" Margin="0,6,0,0" Text="Les deux sont dans le jeu, sans rien ouvrir. Un changement ici compte pour la prochaine course."/>
+
+      <Border Style="{StaticResource Card}" Margin="0,24,0,0" Padding="22,20">
+        <StackPanel>
+          <TextBlock Style="{StaticResource H2}" Text="Crashs"/>
+          <TextBlock Style="{StaticResource Note}" Margin="0,5,0,14" Text="La tôle plie, les pièces se détachent le long de leurs joints, les roues partent, les barrières se déforment."/>
+          <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="Real" Style="{StaticResource Choice}" GroupName="crash" Content="Réaliste" Checked="OnReal"/>
+            <RadioButton x:Name="Hard" Style="{StaticResource Choice}" GroupName="crash" Content="Fort" Checked="OnHard"/>
+            <RadioButton x:Name="None" Style="{StaticResource Choice}" GroupName="crash" Content="Coupés" Checked="OnNone"/>
+            <TextBlock x:Name="Force" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+          </StackPanel>
+          <CheckBox x:Name="Phys" Margin="0,18,0,0" Click="OnPhys" Foreground="{StaticResource Text}" FontSize="14" Content="Les dégâts changent la conduite, en solo"/>
+          <TextBlock Style="{StaticResource Note}" Margin="29,5,0,0" Text="Direction faussée, moteur qui chauffe, phares cassés. Ça marche seulement si Paddock est ouvert au départ de la course. En ligne, rien n'est touché : le circuit reprend son fichier d'origine."/>
+          <Border Background="{StaticResource Ink}" CornerRadius="8" Padding="16,12" Margin="0,18,0,0">
+            <TextBlock Style="{StaticResource Note}"><Run FontWeight="SemiBold" Foreground="{StaticResource Text}" Text="Première course sur ce PC :"/><Run Text=" un test d'environ 13 secondes se lance tout seul. Reste à l'arrêt, la voiture est bloquée et se cabosse exprès, puis elle est réparée."/></TextBlock>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="22,20">
+        <StackPanel>
+          <TextBlock Style="{StaticResource H2}" Text="HUD"/>
+          <TextBlock Style="{StaticResource Note}" Margin="0,5,0,14" Text="Compte-tours, vitesse, pédales, chrono, pneus, et ce qu'il reste de la voiture. En jeu, la fenêtre « Kaze HUD » permet de déplacer et d'agrandir les blocs."/>
+          <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="HudOn" Style="{StaticResource Choice}" GroupName="hud" Content="Activé" Checked="OnHudOn"/>
+            <RadioButton x:Name="HudOff" Style="{StaticResource Choice}" GroupName="hud" Content="Coupé" Checked="OnHudOff"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,60 @@
+<UserControl x:Class="Paddock.GaragePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:p="clr-namespace:Paddock">
+  <Grid Margin="32,28,0,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="292"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Top" Style="{StaticResource H1}" Text="Garage"/>
+      <TextBox x:Name="Search" DockPanel.Dock="Top" Tag="Chercher une voiture" Margin="0,16,8,10" TextChanged="OnSearch"/>
+      <ListBox x:Name="Cars" SelectionChanged="OnCar" Margin="0,0,0,12">
+        <ListBox.ItemTemplate><DataTemplate>
+          <StackPanel>
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="Under" Foreground="{StaticResource Faint}" FontSize="12.5" Margin="0,1,0,0" Text="{Binding Under}" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding State}" Value="Packed"><Setter TargetName="Under" Property="Foreground" Value="{StaticResource Warn}"/></DataTrigger>
+          </DataTemplate.Triggers>
+        </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel x:Name="Right" Margin="20,0,32,28" MaxWidth="620" HorizontalAlignment="Stretch">
+        <Border CornerRadius="12" Height="214" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+          <Grid>
+            <Border x:Name="Photo" CornerRadius="11"/>
+            <Border CornerRadius="0,0,11,11" VerticalAlignment="Bottom" Padding="20,34,20,15">
+              <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#00081013" Offset="0"/><GradientStop Color="#E6081013" Offset="1"/></LinearGradientBrush></Border.Background>
+              <StackPanel>
+                <TextBlock x:Name="CarName" FontFamily="{StaticResource Display}" FontSize="21" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="CarNote" Foreground="{StaticResource Dim}" FontSize="13" Margin="0,2,0,0"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+        <WrapPanel x:Name="Presets" Margin="0,18,0,8"/>
+        <p:Knob x:Name="Power" Label="Puissance" From="50" To="300" Hint="Toute la courbe de puissance du moteur"/>
+        <p:Knob x:Name="Mass" Label="Poids" From="60" To="130" Hint="La masse totale de la voiture"/>
+        <p:Knob x:Name="Grip" Label="Adhérence" From="70" To="150" Hint="L'accroche des pneus, de côté et en long"/>
+        <p:Knob x:Name="Brakes" Label="Freins" From="60" To="200" Hint="La force des freins"/>
+        <p:Knob x:Name="Aero" Label="Appui aéro" From="0" To="300" Hint="Ce qui plaque la voiture au sol quand elle va vite"/>
+        <p:Knob x:Name="Speed" Label="Vitesse max" From="70" To="160" Hint="La longueur du dernier rapport"/>
+        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+          <Button x:Name="Build" Style="{StaticResource Primary}" Click="OnBuild" Content="Créer la version tunée"/>
+          <Button x:Name="Again" Content="Actualiser la liste" Margin="10,0,0,0" Click="OnAgain"/>
+          <Button x:Name="Discard" Content="Supprimer la copie" Margin="10,0,0,0" Click="OnDiscard" Visibility="Collapsed"/>
+        </StackPanel>
+        <Border x:Name="Help" Style="{StaticResource Card}" BorderBrush="{StaticResource Warn}" Margin="0,18,0,0" Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock Style="{StaticResource H2}" Text="À faire dans Content Manager, une seule fois"/>
+            <TextBlock Style="{StaticResource Note}" Foreground="{StaticResource Text}" Margin="0,10,0,0"><Run Text="1.  Va dans About, clique 4 fois sur le numéro de version, puis Oui (Yes)."/><LineBreak/><Run Text="2.  Va dans Content, puis Cars, et clique sur une voiture."/><LineBreak/><Run Text="3.  Ctrl + A pour toutes les prendre."/><LineBreak/><Run Text="4.  En bas, choisis « Unpack car data », puis Unpack."/></TextBlock>
+            <TextBlock x:Name="Watch" Style="{StaticResource Note}" Foreground="{StaticResource Warn}" Margin="0,10,0,0" Text="Je surveille, et je crée ta version tunée tout seul."/>
+          </StackPanel>
+        </Border>
+        <TextBlock Style="{StaticResource Note}" Margin="0,16,0,0" Text="L'original ne change jamais. La version tunée porte « (Tune) » dans son nom et sert à jouer hors ligne : les serveurs la refusent."/>
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel x:Name="Empty" Grid.ColumnSpan="2" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
+      <TextBlock Style="{StaticResource H2}" Text="Aucune voiture à montrer" HorizontalAlignment="Center"/>
+      <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0" Text="Dès que j'aurai trouvé Assetto Corsa, tes voitures seront ici." HorizontalAlignment="Center"/>
+    </StackPanel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,50 @@
+<UserControl x:Class="Paddock.HomePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="32,28,32,28" MaxWidth="980">
+      <TextBlock x:Name="Title" Style="{StaticResource H1}" Text="Une seconde…"/>
+      <TextBlock x:Name="Sub" Style="{StaticResource Note}" FontSize="15" LineHeight="22" Margin="0,6,0,0" Text="Je cherche Assetto Corsa et Content Manager sur ce PC."/>
+      <WrapPanel Margin="0,20,0,0">
+        <Button x:Name="Open" Style="{StaticResource Primary}" FontSize="15.5" Click="OnOpen" Content="Ouvrir Content Manager" Margin="0,0,18,0" IsEnabled="False"/>
+        <CheckBox x:Name="Auto" Content="L'ouvrir dès que Paddock démarre" VerticalAlignment="Center" Click="OnAuto"/>
+      </WrapPanel>
+
+      <Border Style="{StaticResource Card}" Margin="0,26,0,0" Padding="22,6">
+        <StackPanel x:Name="Rows"/>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="22,20">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel Margin="0,0,24,0">
+            <TextBlock Style="{StaticResource H2}" Text="Montarnaud 1:1"/>
+            <TextBlock x:Name="TownText" Style="{StaticResource Note}" Margin="0,5,0,0"/>
+          </StackPanel>
+          <StackPanel x:Name="TownGo" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+            <ComboBox x:Name="TownCar" Width="260" DisplayMemberPath="Name" VerticalAlignment="Center"/>
+            <Button Content="Y rouler" Margin="10,0,0,0" Click="OnTown" Padding="18,10"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Margin="0,16,0,0" CornerRadius="12" Background="{StaticResource Ink}">
+        <Grid>
+          <Rectangle RadiusX="12" RadiusY="12" Stroke="{StaticResource LineStrong}" StrokeThickness="1.5" StrokeDashArray="5,4"/>
+          <Grid Margin="22,18">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Style="{StaticResource H2}" Text="Un mod à installer ?"/>
+              <TextBlock Style="{StaticResource Note}" Margin="0,5,0,0" Text="Glisse le fichier n'importe où dans cette fenêtre : zip, 7z, rar ou dossier. Content Manager s'occupe du reste."/>
+            </StackPanel>
+            <Button Grid.Column="1" Content="Choisir un fichier" Click="OnPick" VerticalAlignment="Center" Margin="24,0,0,0"/>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <WrapPanel Margin="-10,18,0,0">
+        <Button x:Name="Settle" Style="{StaticResource Quiet}" Content="Ajouter Paddock au menu Démarrer et au bureau" Click="OnSettle"/>
+        <Button Style="{StaticResource Quiet}" Content="Fichier de diagnostic" Click="OnDiagnose" ToolTip="Rassemble les journaux du jeu dans Téléchargements, sans tes identifiants. À donner à Claude si quelque chose cloche."/>
+        <Button Style="{StaticResource Quiet}" Content="Journal" Click="OnLog"/>
+      </WrapPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
