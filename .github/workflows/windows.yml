@@ -1,0 +1,58 @@
+# Compile Paddock et l'essaie sur un vrai Windows. Une étiquette « v… » publie la version en téléchargement.
+name: Windows
+
+on:
+  push:
+    branches: [main, 'essai-**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  essai:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: 1
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compiler Paddock
+        run: dotnet build src/Paddock.csproj -c Release -o out
+
+      - name: Compiler les essais
+        run: |
+          dotnet build tests/coeur/Coeur.csproj -c Release -o build/coeur
+          dotnet build tests/bureau/faux-jeu/acs.csproj -c Release -o build/faux-jeu
+          dotnet build tests/bureau/faux-steam/steam.csproj -c Release -o build/faux-steam
+
+      - name: Télécharger Custom Shaders Patch 0.2.11
+        run: |
+          curl.exe -sSfL --retry 3 -o build/csp.zip "https://acstuff.club/patch/?get=0.2.11"
+          Expand-Archive build/csp.zip build/csp
+
+      - name: Vérifier le cœur
+        run: build/coeur/Coeur.exe "$PWD/build/csp"
+
+      - name: Essayer l'app sur le bureau
+        shell: powershell
+        run: tests/bureau/bureau.ps1 -Exe "$PWD\out\Paddock.exe" -Coeur "$PWD\build\coeur\Coeur.exe" -Csp "$PWD\build\csp" -FauxJeu "$PWD\build\faux-jeu\acs.exe" -FauxSteam "$PWD\build\faux-steam\steam.exe" -Sortie "$PWD\build\resultats"
+
+      - name: Garder les photos et les journaux
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: photos-et-journaux
+          path: build/resultats
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Publier
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/Paddock.exe --title "Paddock ${GITHUB_REF_NAME#v} pour Windows" --notes-file .github/publication.md

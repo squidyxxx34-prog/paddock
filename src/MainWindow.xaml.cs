@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -73,6 +74,18 @@ namespace Paddock {
             // Hidden with nothing left to watch over: time to go
             alone = !IsVisible && !race && !cm ? alone + 1 : 0;
             if (alone > 5) Quit();
+        }
+
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window, int what, ref int value, int size);
+
+        /// <summary>A dark title bar, in the window's own colour on Windows 11.</summary>
+        protected override void OnSourceInitialized(EventArgs e) {
+            base.OnSourceInitialized(e);
+            var c = ((SolidColorBrush)FindResource("Rail")).Color;
+            int dark = 1, colour = c.R | c.G << 8 | c.B << 16;
+            var me = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            try { DwmSetWindowAttribute(me, 20, ref dark, 4); DwmSetWindowAttribute(me, 35, ref colour, 4); }
+            catch (Exception x) when (x is DllNotFoundException || x is EntryPointNotFoundException) { }
         }
 
         protected override void OnClosing(CancelEventArgs e) {

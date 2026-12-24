@@ -38,6 +38,8 @@ dotnet build src/Paddock.csproj -c Release -o out
 
 L'app est `out/Paddock.exe`. Kaze, les crashs, le HUD et le catalogue sont emballés dedans.
 
+À chaque envoi, GitHub compile l'app et l'essaie sur un vrai Windows : il crée une voiture tunée, change les réglages, installe un mod et lance une course avec le vrai Content Manager. Seul le jeu est remplacé par un faux, qui note ce qu'il lit.
+
 ## Où est quoi
 
 | Dossier | Contenu |
@@ -48,5 +50,6 @@ L'app est `out/Paddock.exe`. Kaze, les crashs, le HUD et le catalogue sont embal
 | `assets/res/crash` | Les crashs, en Lua, et les pièces mécaniques 3D |
 | `assets/res/hud` | Le HUD, en Lua |
 | `assets/res/mods` | Le catalogue : l'adresse et l'empreinte de chaque fichier. Aucun mod n'est hébergé ici, ils viennent des dépôts de leurs auteurs. |
+| `tests` | Les vérifications du cœur (`coeur`) et l'essai complet sur le bureau de Windows (`bureau`) |
 
 Projet personnel, sans lien avec Kunos Simulazioni, Content Manager ou Custom Shaders Patch.

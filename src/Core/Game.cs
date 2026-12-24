@@ -13,7 +13,7 @@ using Microsoft.Win32;
 namespace Paddock {
     /// <summary>Where things are on this PC, and how to start them.</summary>
     public static class Game {
-        public const string Version = "3.0", AppId = "244210";
+        public const string Version = "3.0.1", AppId = "244210";
         public const string CspName = "0.2.11";     // the version Kaze, the crashes and the HUD were tuned on
         public const int CspBuild = 3465;
 
