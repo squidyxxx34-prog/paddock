@@ -13,7 +13,7 @@
     <AssemblyTitle>Paddock</AssemblyTitle>
     <Company>Maxence</Company>
     <Copyright>Usage personnel</Copyright>
-    <Version>3.0.1</Version>
+    <Version>3.0.2</Version>
     <ApplicationIcon>../assets/icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>

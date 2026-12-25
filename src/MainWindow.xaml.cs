@@ -67,9 +67,10 @@ namespace Paddock {
 
         void Beat() {
             var E = Engine.I;
-            bool race = Game.Racing, cm = Game.CmRunning(E.Cm);
-            Now.Text = !E.Looked ? "Je regarde ce qu'il y a sur ce PC…" : race ? "Course en cours" : cm ? "Content Manager est ouvert" : E.Ac == null ? "Jeu introuvable" : "Prêt";
-            Lamp.Fill = (Brush)FindResource(race ? "Sun" : cm || E.Ac != null ? "Good" : E.Looked ? "Bad" : "Faint");
+            bool race = Game.Racing, cm = Game.CmRunning(E.Cm), lacks = !Parts.Cpp || !Parts.DirectX(E.Ac);
+            Now.Text = !E.Looked ? "Je regarde ce qu'il y a sur ce PC…" : race ? "Course en cours" : cm ? "Content Manager est ouvert" : E.Ac == null ? "Jeu introuvable" : lacks ? "Il manque un composant" : "Prêt";
+            Lamp.Fill = (Brush)FindResource(race ? "Sun" : cm ? "Good" : !E.Looked ? "Faint" : E.Ac == null ? "Bad" : lacks ? "Warn" : "Good");
+            E.Watch();
             E.Recheck();
             // Hidden with nothing left to watch over: time to go
             alone = !IsVisible && !race && !cm ? alone + 1 : 0;

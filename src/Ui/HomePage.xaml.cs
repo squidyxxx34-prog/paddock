@@ -45,16 +45,20 @@ namespace Paddock {
             if (!E.Looked) { Row("Assetto Corsa", "Recherche…", "Faint", null, null); Row("Content Manager", "Recherche…", "Faint", null, null); TownText.Text = "Recherche…"; return; }
 
             var cfg = Game.Cfg();
-            bool csp = E.Csp != null, old = csp && E.Csp.Build < Game.CspBuild;
+            bool csp = E.Csp != null, old = csp && E.Csp.Build < Game.CspBuild, cpp = Parts.Cpp, directx = Parts.DirectX(E.Ac);
             Open.IsEnabled = E.Ac != null;
             Open.Content = E.Cm == null ? "Télécharger et ouvrir Content Manager" : "Ouvrir Content Manager";
-            Title.Text = E.Ac == null ? "Où est Assetto Corsa ?" : !csp ? "Il manque Custom Shaders Patch" : old ? "Custom Shaders Patch est à mettre à jour" : "Prêt à rouler";
+            Title.Text = E.Ac == null ? "Où est Assetto Corsa ?" : !cpp ? "Il manque Visual C++" : !directx ? "Il manque DirectX" : !csp ? "Il manque Custom Shaders Patch" : old ? "Custom Shaders Patch est à mettre à jour" : "Prêt à rouler";
             Sub.Text = E.Ac == null ? "Je ne le trouve pas dans tes bibliothèques Steam. Installe-le depuis Steam, ou montre-moi son dossier."
+                : !cpp ? "Sans lui, Content Manager s'arrête sur une erreur SlimDX. Clique sur Installer ci-dessous, puis réponds Oui quand Windows demande l'autorisation."
+                : !directx ? "Steam l'installe au premier lancement du jeu. Clique sur Lancer depuis Steam ci-dessous, puis ferme le jeu quand il s'affiche."
                 : !csp ? "Kaze, les crashs et le HUD en ont besoin. Clique sur Installer ci-dessous, Content Manager fait le reste."
                 : old ? "Kaze, les crashs et le HUD ont été réglés sur la " + Game.CspName + "."
                 : "Lance tes courses depuis Content Manager et laisse Paddock ouvert, même réduit.";
 
             Row("Assetto Corsa", E.Ac ?? "Introuvable", E.Ac != null ? "Good" : "Bad", E.Ac != null ? null : "Choisir son dossier", OnFolder);
+            if (!cpp) Row("Visual C++ 32 bits", "Absent, Content Manager ne peut pas démarrer", "Bad", "Installer", OnCpp);
+            if (E.Ac != null && !directx) Row("DirectX", "Absent, le jeu ne peut pas démarrer", "Bad", "Lancer depuis Steam", async (s, e) => await E.FromSteam());
             Row("Content Manager", E.Cm ?? "Pas sur ce PC, je peux le télécharger", E.Cm != null ? "Good" : "Warn", E.Cm != null ? null : "Je l'ai déjà", OnCm);
             if (E.Ac != null) {
                 Row("Custom Shaders Patch", !csp ? "Absent" : "Version " + E.Csp.Name + (old ? ", trop ancienne" : E.Csp.Build > Game.CspBuild ? ", plus récente que celle de ton Mac (" + Game.CspName + ")" : ", la même que sur ton Mac"),
@@ -92,12 +96,14 @@ namespace Paddock {
             var d = new Microsoft.Win32.OpenFileDialog { Title = "Montre-moi Content Manager", Filter = "Content Manager|*.exe" };
             if (d.ShowDialog() == true) await Engine.I.UseCm(d.FileName);
         }
+        async void OnCpp(object s, RoutedEventArgs e) { ((Button)s).IsEnabled = false; await Engine.I.GetCpp(); }
         async void OnCsp(object s, RoutedEventArgs e) {
             if (await Engine.I.OpenCm("acmanager://csp/install?version=" + Game.CspBuild)) Engine.I.Say("Content Manager va te demander si tu veux installer la version de CSP : réponds Yes. Je continue tout seul dès que c'est fini.");
         }
         async void OnTown(object s, RoutedEventArgs e) {
             var car = TownCar.SelectedItem as Car;
             if (car == null) return;
+            if (!Parts.DirectX(Engine.I.Ac)) { Engine.I.Say("Il manque DirectX. Lance d'abord le jeu une fois depuis Steam, c'est lui qui l'installe.", true); return; }
             if (await Engine.I.OpenCm(Game.Drive(Engine.I.Ac, Game.Cfg(), "montarnaud", car, 43.6488, 3.6981))) Engine.I.Say("Direction Montarnaud en " + car.Name + ".");
         }
         void OnPick(object s, RoutedEventArgs e) {

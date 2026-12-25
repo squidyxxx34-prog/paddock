@@ -83,7 +83,7 @@ namespace Paddock {
                     Cm = Game.FindCm(Ac, Get("cm"), Store);
                     if (Cm != null) Set("cm", Cm);
                     Csp = Ac == null ? null : Game.Patch(Ac);
-                    Log("jeu : " + (Ac ?? "introuvable") + " | Content Manager : " + (Cm ?? "introuvable") + " | CSP : " + (Csp == null ? "absent" : Csp.Name + " (" + Csp.Build + ")"));
+                    Log("jeu : " + (Ac ?? "introuvable") + " | Content Manager : " + (Cm ?? "introuvable") + " | CSP : " + (Csp == null ? "absent" : Csp.Name + " (" + Csp.Build + ")") + " | Visual C++ 32 bits : " + (Parts.Cpp ? "oui" : "NON") + " | DirectX 2010 : " + (Parts.DirectX(Ac) ? "oui" : "NON"));
                 } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is InvalidDataException) { Log(e.ToString()); Say("Démarrage incomplet : " + e.Message, true); }
                 Looked = true;
                 Tell();
@@ -106,6 +106,15 @@ namespace Paddock {
             checking = false;
         }
         bool checking;
+
+        /// <summary>A part of Windows was installed while Paddock was open: the pages say so without a restart.</summary>
+        public void Watch() {
+            if (!Looked) return;
+            var now = Parts.Cpp + " " + Parts.DirectX(Ac);
+            if (parts != null && parts != now) Tell();
+            parts = now;
+        }
+        string parts;
 
         /// <summary>Brings what Paddock put in the game up to date with this version, and with what was chosen.</summary>
         void Update() {
@@ -186,7 +195,15 @@ namespace Paddock {
             Tell();
         }
 
-        /// <summary>Opens Content Manager, with files to install or a link. Fetches the official one if this PC has none.</summary>
+        async Task FetchCpp() {
+            Say("J'installe Visual C++ 32 bits, un composant Microsoft dont Content Manager a besoin. Réponds Oui quand Windows demande l'autorisation.");
+            await Parts.GetCpp(Store, Log);
+            Say("Visual C++ est installé, Content Manager peut démarrer.");
+        }
+        public async Task GetCpp() { await Do(FetchCpp); Tell(); }
+        public async Task FromSteam() { if (await Do(Game.FromSteam)) Say("Steam installe DirectX, puis ouvre le jeu. Ferme le jeu quand il s'affiche, et reviens ici."); }
+
+        /// <summary>Opens Content Manager, with files to install or a link. Fetches the official one if this PC has none, and what it needs to start.</summary>
         public async Task<bool> OpenCm(params string[] args) {
             var ok = await Do(async () => {
                 if (!Game.IsCm(Cm)) {
@@ -194,6 +211,7 @@ namespace Paddock {
                     Cm = await Game.GetCm(Store);
                     Set("cm", Cm);
                 }
+                if (!Parts.Cpp && !Game.CmRunning(Cm)) await FetchCpp();
                 Game.StartSteam();
                 Game.OpenCm(Cm, args);
             });

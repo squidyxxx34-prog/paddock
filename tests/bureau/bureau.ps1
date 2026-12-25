@@ -82,6 +82,28 @@ Copy-Item $FauxSteam "$steam\steam.exe"
 [IO.File]::WriteAllText("$steam\steamapps\libraryfolders.vdf", "`"libraryfolders`"`n{`n`t`"0`"`n`t{`n`t`t`"path`"`t`t`"$($steam.Replace('\','\\'))`"`n`t}`n}`n")
 New-Item -Force HKCU:\Software\Valve\Steam | Out-Null
 Set-ItemProperty HKCU:\Software\Valve\Steam SteamPath $steam.ToLower().Replace('\', '/')
+
+# Un PC neuf : Visual C++ 32 bits n'y est pas encore, et Content Manager s'arrête sur une erreur
+$cpp = "$env:windir\SysWOW64\vcruntime140.dll", "$env:windir\SysWOW64\msvcp140.dll"
+$directx = "$env:windir\System32\d3dx11_43.dll", "$env:windir\System32\d3dcompiler_43.dll"
+function La($fichiers) { @($fichiers | Where-Object { Test-Path $_ }).Count -eq @($fichiers).Count }
+Note "au depart : Visual C++ 32 bits $(La $cpp), DirectX 2010 $(La $directx), DirectX 2010 en 32 bits $(Test-Path "$env:windir\SysWOW64\d3dx11_43.dll")"
+$essai = Join-Path $Sortie '..\content-manager'
+New-Item -ItemType Directory -Force $essai | Out-Null
+curl.exe -sSfL --retry 3 -o "$essai\vc.exe" https://aka.ms/vc14/vc_redist.x86.exe
+curl.exe -sSfL --retry 3 -o "$essai\cm.zip" https://acstuff.club/app/latest.zip
+Expand-Archive -Force "$essai\cm.zip" $essai
+function SansCpp { foreach ($f in $cpp) { if (Test-Path $f) { Rename-Item $f "$(Split-Path $f -Leaf).$([Guid]::NewGuid().ToString('N')).hors" } } }
+$u = Start-Process "$essai\vc.exe" '/uninstall /quiet /norestart' -PassThru -Wait
+Note "Visual C++ desinstalle : code $($u.ExitCode), encore la : $(La $cpp)"
+SansCpp
+$c = Start-Process "$essai\Content Manager.exe" -PassThru
+Verifie 'sans Visual C++, Content Manager s''arrete sur l''erreur' (Attends 60 { $c.Refresh(); $c.MainWindowTitle -eq 'Fatal Error' })
+Start-Sleep 1
+Photo '0-erreur' -Tout
+$c | Stop-Process -Force
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA\AcTools Content Manager", HKCU:\Software\Classes\acmanager -ErrorAction SilentlyContinue
+
 # Content Manager sait déjà où est le jeu, comme sur un PC où il a servi
 $cm = "$env:LOCALAPPDATA\AcTools Content Manager"
 New-Item -ItemType Directory -Force $cm | Out-Null
@@ -93,9 +115,26 @@ try {
     Note "`nPremier lancement"
     $p = Start-Process $Exe -PassThru
     $t = [Diagnostics.Stopwatch]::StartNew()
-    $pret = Attends 60 { Trouve 'Prêt à rouler' 1 }
-    Verifie "s'ouvre et trouve le jeu ($([int]$t.Elapsed.TotalSeconds) s)" $pret
+    $vu = Attends 60 { Trouve 'Il manque Visual C++' 1 }
+    Verifie "s'ouvre, trouve le jeu et voit ce qui manque ($([int]$t.Elapsed.TotalSeconds) s)" $vu
     Verifie 'installe les crashs et le HUD' (Attends 15 { (Test-Path "$jeu\apps\lua\KazeCrash\KazeKit.kn5") -and (Test-Path "$jeu\apps\lua\KazeHUD\KazeHUD.lua") })
+    Start-Sleep 1
+    Photo '1-pc-neuf'
+    Clique 'Installer'
+    Verifie 'installe Visual C++' (Attends 240 { La $cpp })
+    if (-not (La $directx)) {
+        Verifie 'voit que DirectX manque' (Attends 60 { Trouve 'Il manque DirectX' 1 })
+        Start-Sleep 1
+        Photo '1-directx'
+        Clique 'Lancer depuis Steam' 2000
+        Verifie 'demande a Steam de lancer le jeu' ([IO.File]::ReadAllText("$steam\faux-steam.txt").Contains('-applaunch 244210'))
+        # Ce que le vrai Steam fait au premier lancement du jeu
+        curl.exe -sSfL --retry 3 -o "$essai\directx.exe" https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe
+        Start-Process "$essai\directx.exe" "/Q /T:$((Resolve-Path $essai).Path)\directx" -Wait
+        $d = Start-Process "$essai\directx\DXSETUP.exe" '/silent' -PassThru -Wait
+        Note "        DirectX : code $($d.ExitCode), fichiers la : $(La $directx)"
+    }
+    Verifie 'est pret, sans avoir ete relance' (Attends 60 { Trouve 'Prêt à rouler' 1 })
     Start-Sleep 1
     Photo '1-accueil'
 
@@ -141,10 +180,13 @@ try {
 
     Note "`nContent Manager"
     Clique 'Accueil'
+    SansCpp   # abîmé : Windows croit que Visual C++ est là, ses fichiers n'y sont plus
     Clique 'Télécharger et ouvrir Content Manager'
-    $ouvert = Attends 120 { Get-Process 'Content Manager' -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 }
+    $ouvert = Attends 240 { Get-Process 'Content Manager' -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 }
+    Verifie 'repare Visual C++ au passage' (La $cpp)
     Verifie 'le telecharge et l''ouvre' $ouvert
     Start-Sleep 15
+    Verifie 'sans erreur' (-not (Get-Process 'Content Manager' | Where-Object MainWindowTitle -eq 'Fatal Error'))
     Photo '6-content-manager' -Tout
 
     Note "`nCourse, lancee par le vrai Content Manager"

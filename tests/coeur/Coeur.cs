@@ -40,7 +40,7 @@ static class Coeur {
         for (var d = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory); d != null && !Directory.Exists(res); d = d.Parent) res = Path.Combine(d.FullName, "assets", "res");
         try {
             MiniJeu.Create(ac, cfg, a.Length > 0 ? a[0] : null, null);
-            Text(); Cars(ac); Permission(ac, cfg, Path.Combine(store, "circuit.json")); Mods(ac, cfg, store, res);
+            Text(); Signed(top); Cars(ac); Permission(ac, cfg, Path.Combine(store, "circuit.json")); Mods(ac, cfg, store, res);
             if (a.Length > 0) { Look(ac, cfg, res); Apps(ac, res); }
         } catch (Exception e) { Check("arrêt imprévu", false, e.ToString()); }
         finally { try { Directory.Delete(top, true); } catch (IOException) { } }
@@ -56,6 +56,19 @@ static class Coeur {
         Check("garde les fins de ligne de Windows", !Regex.IsMatch(Ini.Set(Ini.Set(s, "A", "Z", "4"), "C", "W", "5"), "(?<!\r)\n"));
         Same("ajoute une section qui manque", Ini.Value(Ini.Set(s, "C", "W", "5"), "C", "W"), "5");
         Same("écrit les nombres avec un point", Ini.Num(1178.5), "1178.5");
+    }
+
+    /// <summary>Ce que Paddock lance avec les droits de Windows doit venir de Microsoft, intact.</summary>
+    static void Signed(string top) {
+        var real = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "dotnet.exe");   // absent sous Wine
+        if (!File.Exists(real)) return;
+        Console.WriteLine("Signature de Microsoft");
+        string copy = Path.Combine(top, "copie.exe"), plain = System.Reflection.Assembly.GetExecutingAssembly().Location;
+        var d = File.ReadAllBytes(real); d[d.Length / 2] ^= 1;
+        File.WriteAllBytes(copy, d);
+        Check("reconnaît un programme de Microsoft", Parts.FromMicrosoft(real));
+        Check("refuse le même avec un octet changé", !Parts.FromMicrosoft(copy));
+        Check("refuse un programme sans signature", !Parts.FromMicrosoft(plain));
     }
 
     static void Cars(string ac) {

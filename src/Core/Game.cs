@@ -13,7 +13,7 @@ using Microsoft.Win32;
 namespace Paddock {
     /// <summary>Where things are on this PC, and how to start them.</summary>
     public static class Game {
-        public const string Version = "3.0.1", AppId = "244210";
+        public const string Version = "3.0.2", AppId = "244210";
         public const string CspName = "0.2.11";     // the version Kaze, the crashes and the HUD were tuned on
         public const int CspBuild = 3465;
 
@@ -143,6 +143,13 @@ namespace Paddock {
             try { Process.Start(new ProcessStartInfo(Path.Combine(s, "steam.exe"), "-silent") { WorkingDirectory = s }); } catch (System.ComponentModel.Win32Exception) { }   // Content Manager starts it too
         }
 
+        /// <summary>The way the game must be started once on a new PC: Steam then installs what it needs.</summary>
+        public static void FromSteam() {
+            var s = Steam();
+            if (s == null) throw new Failure("Steam est introuvable. Ouvre-le, puis lance Assetto Corsa depuis ta bibliothèque.");
+            Process.Start(new ProcessStartInfo(Path.Combine(s, "steam.exe"), "-applaunch " + AppId) { WorkingDirectory = s });
+        }
+
         static string Arg(string a) { return "\"" + a.Replace("\"", "%22").TrimEnd('\\') + "\""; }
         /// <summary>Files to install and acmanager: links. A Content Manager already open takes them over.</summary>
         public static void OpenCm(string cm, params string[] args) {
@@ -202,6 +209,7 @@ namespace Paddock {
                 var n = Key(Registry.LocalMachine, gpu, "DriverDesc");
                 if (n != null) b.Append("carte graphique : " + n + ", pilote " + Key(Registry.LocalMachine, gpu, "DriverVersion") + "\r\n");
             }
+            b.Append("Visual C++ 32 bits : " + (Parts.Cpp ? "oui" : "NON") + ", DirectX 2010 : " + (Parts.DirectX(ac) ? "oui" : "NON") + "\r\n");
             head("PADDOCK"); tail(Path.Combine(store, "paddock.log"), 200);
             b.Append("mods : " + string.Join(", ", Disk.Names(Path.Combine(store, "mods"))) + "\r\n");
             head("JEU");
