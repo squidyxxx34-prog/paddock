@@ -94,7 +94,7 @@ curl.exe -sSfL --retry 3 -o "$essai\cm.zip" https://acstuff.club/app/latest.zip
 Expand-Archive -Force "$essai\cm.zip" $essai
 function SansCpp { foreach ($f in $cpp) { if (Test-Path $f) { Rename-Item $f "$(Split-Path $f -Leaf).$([Guid]::NewGuid().ToString('N')).hors" } } }
 foreach ($q in @(Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match '^Microsoft Visual C\+\+ .*X86 (Minimum|Additional) Runtime - 14\.' })) {
-    $u = Start-Process msiexec "/x $($q.PSChildName) /quiet /norestart" -PassThru -Wait
+    $u = Start-Process msiexec "/x $($q.PSChildName) IGNOREDEPENDENCIES=ALL /quiet /norestart" -PassThru -Wait
     Note "        desinstalle $($q.DisplayName) : code $($u.ExitCode)"
 }
 if (La $cpp) { Note '        les fichiers sont restes, je les mets de cote'; SansCpp }
