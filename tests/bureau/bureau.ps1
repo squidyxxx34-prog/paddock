@@ -90,14 +90,17 @@ function La($fichiers) { @($fichiers | Where-Object { Test-Path $_ }).Count -eq 
 Note "au depart : Visual C++ 32 bits $(La $cpp), DirectX 2010 $(La $directx), DirectX 2010 en 32 bits $(Test-Path "$env:windir\SysWOW64\d3dx11_43.dll")"
 $essai = Join-Path $Sortie '..\content-manager'
 New-Item -ItemType Directory -Force $essai | Out-Null
-curl.exe -sSfL --retry 3 -o "$essai\vc.exe" https://aka.ms/vc14/vc_redist.x86.exe
 curl.exe -sSfL --retry 3 -o "$essai\cm.zip" https://acstuff.club/app/latest.zip
 Expand-Archive -Force "$essai\cm.zip" $essai
 function SansCpp { foreach ($f in $cpp) { if (Test-Path $f) { Rename-Item $f "$(Split-Path $f -Leaf).$([Guid]::NewGuid().ToString('N')).hors" } } }
-$u = Start-Process "$essai\vc.exe" '/uninstall /quiet /norestart' -PassThru -Wait
-Note "Visual C++ desinstalle : code $($u.ExitCode), encore la : $(La $cpp)"
-SansCpp
+foreach ($q in @(Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match '^Microsoft Visual C\+\+ .*X86 (Minimum|Additional) Runtime - 14\.' })) {
+    $u = Start-Process msiexec "/x $($q.PSChildName) /quiet /norestart" -PassThru -Wait
+    Note "        desinstalle $($q.DisplayName) : code $($u.ExitCode)"
+}
+if (La $cpp) { Note '        les fichiers sont restes, je les mets de cote'; SansCpp }
+$chemin = $env:PATH; $env:PATH = "$env:windir\System32;$env:windir"   # des outils de cette machine ont la version 64 bits dans leur dossier
 $c = Start-Process "$essai\Content Manager.exe" -PassThru
+$env:PATH = $chemin
 Verifie 'sans Visual C++, Content Manager s''arrete sur l''erreur' (Attends 60 { $c.Refresh(); $c.MainWindowTitle -eq 'Fatal Error' })
 Start-Sleep 1
 Photo '0-erreur' -Tout
