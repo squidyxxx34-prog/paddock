@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   essai:
@@ -55,3 +55,12 @@ jobs:
           path: build/resultats
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Photos sur une branche (provisoire)
+        if: always()
+        shell: bash
+        run: |
+          [ -d build/resultats ] || exit 0
+          cd build/resultats && git init -q -b essai-resultats && git add -A
+          git -c user.name=essai -c user.email=essai@localhost commit -q -m "Résultats de l'essai"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" essai-resultats
