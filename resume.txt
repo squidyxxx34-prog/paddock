@@ -1,0 +1,41 @@
+Microsoft Windows Server 2025 Datacenter 10.0.26100, .NET Framework 533509
+ecran : {Width=1920, Height=1080}
+au depart : Visual C++ 32 bits True, DirectX 2010 False, DirectX 2010 en 32 bits False
+        desinstalle Microsoft Visual C++ 2022 X86 Additional Runtime - 14.52.37029 : code 0
+        desinstalle Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.52.37029 : code 0
+        les fichiers sont restes, je les mets de cote
+  ok    sans Visual C++, Content Manager s'arrete sur l'erreur
+
+Premier lancement
+  ok    s'ouvre, trouve le jeu et voit ce qui manque (3 s)
+  ok    installe les crashs et le HUD
+  RATE  installe Visual C++
+  RATE  voit que DirectX manque
+  ok    demande a Steam de lancer le jeu
+        DirectX : code 0, fichiers la : True
+  RATE  est pret, sans avoir ete relance
+
+Garage
+  ok    cree la version tunee
+  ok    propose de la supprimer
+
+Image
+  ok    active Kaze Max
+  ok    retrouve l'ambiance d'avant
+  ok    active Kaze Ultra
+
+Crashs et HUD
+  ok    passe les crashs en fort
+  ok    revient en realiste
+
+Mods
+  ok    telecharge et installe un mod
+  ok    le retire
+
+Content Manager
+  RATE  repare Visual C++ au passage
+  RATE  le telecharge et l'ouvre
+  RATE  arret imprevu : Cannot find a process with the name "Content Manager". Verify the process name and call the cmdlet again. (192)
+  ok    aucune erreur dans le journal
+
+14 verifications passees, 6 ratees
